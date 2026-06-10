@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Check {
+  id            String   @id @default(cuid())
+  title         String
+  slug          String   @unique
+  claim         String
+  verdict       String
+  category      String
+  summary       String
+  background    String?
+  process       String?
+  conclusion    String
+  expertOpinion String?
+  expertTitle   String?
+  coverImage    String?
+  author        String
+  reviewer      String
+  status        String   @default("DRAFT")
+  publishedAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  sources       Source[]
+}
+
+model Source {
+  id      String @id @default(cuid())
+  title   String
+  url     String
+  checkId String
+  check   Check  @relation(fields: [checkId], references: [id], onDelete: Cascade)
+}
+
+model Paper {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  authors     String
+  journal     String
+  year        String
+  verdict     String
+  summary     String
+  content     String
+  author      String
+  reviewer    String
+  status      String   @default("DRAFT")
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  sources     PaperSource[]
+}
+
+model PaperSource {
+  id      String @id @default(cuid())
+  title   String
+  url     String
+  paperId String
+  paper   Paper  @relation(fields: [paperId], references: [id], onDelete: Cascade)
+}
+
+model Submission {
+  id           String   @id @default(cuid())
+  type         String
+  title        String
+  description  String
+  sourceUrl    String?
+  contactName  String?
+  contactEmail String?
+  status       String   @default("PENDING")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  password      String
+  role          String   @default("USER")
+  emailVerified DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
